@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>还差最后一球 · 场边演练</title>
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#17251e;color:#f8f4e9;font:16px/1.6 system-ui,sans-serif}main{max-width:680px;margin:auto;padding:32px 20px}a{color:#f8cf87}form,#log{background:#24382d;border:1px solid #496152;padding:16px;border-radius:12px;margin:16px 0}textarea{width:100%;padding:10px;font:inherit}label{display:block;margin:8px 0}button{padding:9px 16px;font:inherit;background:#f8cf87;color:#17251e;border:0;border-radius:6px;cursor:pointer}button:disabled{opacity:.55}#status{min-height:26px}p{overflow-wrap:anywhere}
+
+main{max-width:1100px}.court{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,1fr);gap:22px;align-items:start}
+.chat{min-width:0}.chat section[aria-live]{max-height:42vh;overflow:auto;background:#20342d;border:2px solid #587465;padding:12px 18px}
+figure{margin:0;border:3px solid #607d6d;background:#233931;box-shadow:5px 5px #101e19}
+figure img{width:100%;display:block;image-rendering:pixelated}figcaption{padding:8px 16px;color:#ffdb9d;font-weight:bold}
+#lesson{color:#f5c778;font-size:1.25rem}h1{line-height:1.35}form{margin:10px 0}
+@media(max-width:600px){main{padding:12px}.court{grid-template-columns:minmax(0,1fr) 28%;gap:8px}figcaption{padding:4px}form{padding:8px}}
+.report{margin:1.15em 0;line-height:1.65;overflow-wrap:anywhere}.report h3,.report p{margin:.25em 0}#review-result{white-space:pre-line}</style>
+<main><a href="index.html">返回游戏</a><h1 id="stage-title">比赛暂停，队长问你能不能继续比赛。</h1>
+<p id="scene" hidden></p>
+<h2 id="lesson">学会敢于叫停</h2><div class="court"><div class="chat"><section id="log-captain" aria-live="polite" aria-label="队长对话"></section><section id="log-volunteer" aria-live="polite" aria-label="志愿者对话" hidden></section><section id="log-doctor" aria-live="polite" aria-label="医生对话" hidden></section>
+<form id="turn">
+<label id="message-label" for="message">你想对队长说什么？</label>
+<textarea id="message" required maxlength="600" rows="3"></textarea>
+
+<button id="send">发送</button>
+</form></div><aside aria-label="当前角色"><figure id="art-captain"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAAB0CAIAAADM2hG5AAAFZElEQVR4nO2bz2sUSRSAX7RPGzzowm5YEYMa3RzcBXNwCHpQDwkIiqt3A0k8BGRPI4uwVxHDHlYhB03AP8AfKAiZgygIMh7iYXNwY3QhCSxxD67sMl4W4h5Ky7Z6prq6ul69Z/p9p85M16uar1+/qq6ZdPUO1kCgYAP1AKqLqCdD1JMh6skQ9WSIejJEPRmingxRT0ayY/s31GOoKJL1ZIh6MpI/lv6kHkNFkawnI9m391uPZk/nfwcAaVumbeIRi4rXT+Z7PxzYz9yyfy/+cMryXv3u/l2ODZ4/e2G8gt22ef22Y3zN6yfztZETJfvFbss06z10ZyOk7TOE4zRb3ruOEyoUBhzVh4WtfXbqMUzlTssk8FLPNkMx4KW+UjBSj5ryDGsOI/VVg926/t6vgX8Nd/THZtiAoZCsJ4OReuyHz963/6HGL8r7gpPdbXAnbNtO9eHB9NlOQQ6NXcm+e2jsSqF+3QnVll2tb4vFe+67iuV3G9e6Gd3iwFm9i1B7c534y+82hhhRYNipV5pezkwEjMYTXurbmto5OqUO7Ncje9qD6bP6RYbwUg8Aj386AgCvFhe+7ttDPRZcEvXNoR/B20aYB/l8Xl5Z33YR4lj37adxW94Aq0eqqiHqyeBVcABg8OJ9CLe45Aw79bncmrmXffGH0aPxR1KSLob/sryhtaaPvdPfWNHLNOtEcE0MvQNP9RBUFk/vwFY9BFLG1jvwrPVp0nW/KJy9A+esV3jrY+4dGC4uy6S5JQ7DK8FLvcW72tG0ox7HOkXmZp+Reu19ttbtF6Ftw+FmKx2fzwXgot7wvr0+qt9ampzxCKgjPAPoP3k53RET+zwGUTrf7czWutORQ00nJSHO+rQFu/d/Hpb9EdlsrZtV8SHt29l7KFilP5n6+N6puusEjXpC73xgMc1Wk4qq17caYbknXuEUrTZ9ly50emvx3PnSw4lKRbOeAwTqke5xyw3Bk9gFx/A+3GwVqjlGVUnrloLTuafWWtt8H2629ENmTMgXtZGyXkufm+gBgIGpVXWgjqF4+kO4lKfaUIuh3vBuMDfRk7Xvt1uZpm2EvvHT6T9fjpu/GYkJ+tW2ezfecq88n3WVV0S60XRqW05AHQDVjGIBV71KeaXV0b6LoHWQ8gCQ/HJgK170emMl/aeyj53gHqBK6ETy3UAfYvhP1YND7ueCkfL1xkrj/OEgodwhWFTp9WX8rllBtofjl/7ro8orKHcuPUq/n249dWdX8fHrjCb5bW4RL/rk0LZ6Y8XiN20/ZgmaHNqmDlA/vp1IBceiVdkn8U4Lunr9OWVeNYiR9Xb7lb0kkaZZVfQhJdowrk+oDvFWOI+mxgDg4MS08Xq28nLbbEEikvra8SF1wGSK40CMWq+9N+80InT3uYCuXnsXDOJtJEjKGyR//f0vXvRjI6fUwd3rN/B6KQrqR3Yn+WrzJqTQ6RLv1ssbpJEY4H3kQmAVHCnxuaAsLtPe3Uu8XnfmPltlV6geTcgJn/V+3isI4gpHvNsJrF6entwJqV6m1kIEUy8lvihh1It3DwKoF+9+hKz14r0QZdXL1OpN181zJ70bY5SaI+Nncs+5f+1qySYc8M96DO+OX8/WGyv6TI8mTPDcNNa7wUC3IewxcibbxQqfTWOjvgfdg32z79TPjqd+6NejCQvK7lx6lJqF1bclO/WOY2+yp+eLEsMpTGH1qKv4se+/jNCECcWmWXl6CkgB9eI9LK4FJ+CjU+SSyhanrDe8S8oHofAjlXgPRb56KfFI5KgX73jY1MuuJCod1cvUik179eI9Avk7l6x+qbqeaLNzibkxKXzELDhSaqLxiXrxHpP/AWoQQESc7BhXAAAAAElFTkSuQmCC" alt="队长的像素角色形象"><figcaption>队长</figcaption></figure><figure id="art-volunteer" hidden><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAAB0CAIAAADM2hG5AAAFd0lEQVR4nO2bX4hUVRzHf6u3FyMii5LCXCyzIEt2hZalJUxigyBpk96CBTcflOltQyQhKCKIngZ8qBX2taiJgqAhREIIF1aDNiizwlyQitiE0BdJezh6u95758z5//vend/n6TJzz++c+dzf/s6fnRkaHh8jgYM13AMYXEQ9G6KeDVHPhqhnQ9SzIerZEPVsiHo2ss2b7uUew4AiWc+GqGcj+/W3C9xjGFAk69nIRrY97NDs9NKPRCRtfdpmDrG4WFlYGr5xob9z/RPb4g/Hl+vqH3rkQcMGP/3wc+mV2G1Pzn9qGD9nZWFpbPoFz35jtwXNegfd1QhF+4AgTrP+3vM4oULFAFF9WGDtwxWcAxu/PXB4OGDAl988t7KwBDjxYmU9bIbGAEv9QAGkPmrK990KpAei1r8xukJENPpUjOBftjcR0bOtr2ME9wEo6wcNUc8GRsE5tV5d6Mv9+Wtrqy/eP/Rv9YbiiznDl6+cW3eL+yhDc1199bTBnDRtj8+1er21c6ZdfXfnTDtIv/HaQmR9XzTe+76rOH9t7dVbsaorrnoTofrmeeLXVip24NQrTb8c3R8wGiZY6mtNPbD3iLrQP4/qbcfnWvmLgGCpJ6JvDu4ioj/Onrlny1buscQlU/85dCN42wTzIM7nxcr62kWIYd3X34a2vCHZzTIi6tnAKjhENP7OMQq3uEQGTn1fOke/qL44tfe59CPxZAjwJ8trLl3Nr53Tv7Sil2nWiOCaAL0TpnoKKgvTO8Gqp0DKYL0TZq0vUqz7tiB7J+SsVzjrA/dOgItLnzTXxAF8EljqNd7ViaYetR3rFRnNPpD63PuO1pS6WGx3rCLkDYvkQVR8nAcAM46K99K1JqP1lJ5HqILmD4T6Wu9VfOwXI4PYZ15cFi308l4qO/rHo6cUirf4sPZt4F3/li1Q6c+m3tB79QbbuVcfjREe9Vbeq/jbRwBimjWh9IRWgf3GqKfQRV9dMJZ75i1Vrc35ibt6NpjY9+hL76vLxXbn+4/2GXY0feIv+9HFpUlZXyV/DE2EQb3n33gp05trv5FZb15nkGHYzRoeG/SluMhxC6UicO1pG5n1VXzWmlyLHLasrz1/f/XS7VahbI93Pty+ofSK+s4IS+JjZX2QA/qmgKXeAcPjncV2B20D3Hj1JdD8asjee/K+lP3NdpeDx9zRmioaX2x3bAtRYgmK7LHRLUk7jKCe6uzX3tbrp1Wz3eXuoadjDEzD6ik4jZtygb6RoHAoFyW+emvE5LZnXj/t04s/qdXnf9fjbzv+jzss6etMTvbdqbPpex3bPXniyGYimtg/l773IiwfX8FQcMZ2T6qLk591353cqK5jrHzAST3NFr0n7hoNlBVOnv6DQ1L1kvJF0tV6c+8NOgzwIZH6lPnOvmA3JEXBkTpTS/Ssz73jADKlp5tmJeVLZH/+/U+86M9P71EXn89/HK8XW6J+ZHOyu++4LVLoYok36+VipJGUiPeRrYhVcABLPBpRptmid/MSb36eU50nHZqwEz7r3bwPIBFXOOJdT2D1snsyJ6R6mVqtCKZeSrwtYdSLdwcCqBfvboSs9eLdCl/1MrU6M/TJay86N45Rana90v/HOsc+uOn3Uw5NEHDP+hjeDb8SMttdzu90aAKC46FxfhpMfAfCDiMHOS5WuBwal+p70DPYiyN7DhveeqNfhyYQ+J5cOpSaM79f9uzUOY6+ydYN6zyGY421+qir+JnH70zQBAS7aVZ2TwGxUC/ew2JacAJunRKXVFiMsr7kXVI+CNZbKvEeiv7qpcRHoo968R4PnXo5lYxKT/UytcamXr14T0D/k0uob6quJmpOLmMeTAr/Uy44UmqScZN68Z6S/wAR+xmrhYgNkAAAAABJRU5ErkJggg==" alt="志愿者的像素角色形象"><figcaption>志愿者</figcaption></figure><figure id="art-doctor" hidden><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAAB0CAIAAADM2hG5AAAFZ0lEQVR4nO2bT2gdRRzH5yV7UjyoIEVRQ+vfQxXqwZDqoQ2Sg2BQg+dComCgB4VIsXiMCGJ7KOSgCfSqPJUKHt7hpQdJaA96MAetsaIJiHqoBWkvYuJh0nGc3Z2dmZ2Z3/fl/T6n93Z3/rzP/t5vZn956YxNjAuGghHqCQwvrJ4MVk8GqyeD1ZPB6slg9WSwejJYPRnFwQfvpZ7DkMJRTwarJ6P46ZdfqecwpHDUk1EcOfxYQLNvNr4XQnDbNm2LgL6ouHZ5Y+zWC/uVdz19OP102rKn/pHHH3Js8MN3PxpHUre9dP5zx/4V1y5vjJ94seW4qduCRn2A7nIPun1AEJfZ9t5VP7G6SgGi+rjA2odTn8JU47JMApZ62AhNAZb6oQJIfdKQB8w5QOqHjYFUv7U7Sj2FCAyeeul9a3e08gbUHQcESH3jw2dZq/2twdjNv4PnloK9QkK52uBOnrYXl0/WnTo2d6589tjcuSjjpmsLWsMxsHhvPCvZ2h3duR3oKy6Q1evZ49Dskn7q6sp83SmN0Qc6/5S7wgFOvdR0dWX+0OySrlhRdm25DFO6BEt9pSnlWimujPTyZReXT9Z/J+jBUi+EWD81KYT4ffOK5Rq3hINOIf9yGEb0thnWQZzPixX1lZuQylTuexna9kagqTdwTCYDmnNw1UcJdmTg1E+81xeDLNQdOPWNfLbyZfngS7PP559JSzqA/7I8cmNHvQ4Of2MBAFxm4SYkEmgC9C4w1YuosjC9C1j1IpIyWO8CM9fr6HnfF2TvAjnqJcH6wL0LwM1lmzC39AN4J7DUW7zLiqYd+ThW1zOafaBcr7yv9bvGqbOr6+79vHF8Qn97dHJGf4tzA2DmUeX96OSMIS4A40bGSmjtgVBviXeJEcgWKq9c63f1nkHsE6sfubHT6L1Md/FMd/GM71iGffIbQKle//CN3l0Cv/EaqPAnU+/lPS6Zh6uDRr2Ld7nA6mftQe2+HoAAscwOJwOmvi60fUNefZkI0z3x02zctLv4yQXjyOlXpiP2H5cBi/r9BIF6r+94+Wm2vKMfuAVWghv1Khfp9tXrmdNvEswpKpTqGxO9YV95d99xthk9NVhF4zJr/a7Fu0HYokpVTyYoGstcX1l/333u9comld7Prq77hvyBn1eNI/I3IyTqsXJ9XYlYGidPEXHBUm+h7N0r5KOU/uMyMOr3H8UHz9yXc7yF3nbO4RzJLEFSPPHUw1kHhFS/0NvuvX0886CccMiAU4+2GKajs/nxKZKBp941t9iK6JtIy+3Mn2cUxbdfb+YfdXx66qulg0KIZ+eX848uhHh/6n75guTjSwgKCePTU/LFpQs9pSDnzkcNSkvuXK97zzw0GijLLEgk5iSreg55nXy53t37kOwvM0U9x3uZHOrZeyXJ1SvvjEG+ZZZD3qD448+/0vX+wom9BfOL80B/YEr6kd0p7rnzjkRd6ynebZTriWZikO4je5Eq4XCKbyTJvl737p7i3es55UffgCbkxI/6MO9DSMIdDnu3E1k9Pz25E1M9L61eRFPPKd6XOOrZewAR1LP3MGLmevbuRVv1vLQG0/n0rZeDG6dINZOvvtZ4Tf+jD1s2QSA86lN4d/xJyEJvW10Z0ASEwKKxqgYLuoJwwMxBysWSkKKxkd+j1mCvH5l5x/HSW+MGNIGgbeUyINVc+e1my0GD+7E3efTAbS2m4423+qS7+Lkn787QBAS/ZZafniLioZ69x8U14UR8dMqcUmFxinrDO4d8FLwfqdh7LJrVc4pPRIN69p4Om3quSialVj0vrampVs/eM9BcuYT6pep+oqJymbIwyfyHmXA41WTjf+rZe07+BVUDN5Tuf4RzAAAAAElFTkSuQmCC" alt="医生的像素角色形象"><figcaption>医生</figcaption></figure></aside></div>
+<section id="handoff" hidden><h2>演练反馈</h2>
+<div class="report"><h3 id="captain-grade"></h3><p id="captain-summary"></p><p id="captain-feedback" hidden></p></div>
+<div class="report"><h3 id="volunteer-grade"></h3><p id="volunteer-summary"></p><div id="location-feedback"></div></div>
+<div class="report"><h3 id="doctor-grade"></h3><div id="doctor-feedback"></div></div>
+<div class="report"><h3>给你的建议</h3><p id="review-result"></p></div></section>
+<button id="reset" type="button">重新演练</button>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const form = byId('turn');
+let stage = 'captain';
+let facts = {};
+const attempts = new Map();
+const unresolved = [];
+const roleNames = {captain: '队长', volunteer: '志愿者', doctor: '医生'};
+const fieldNames = {continue: '上场意愿', symptoms: '身体情况', location: '部位', request: '协助意愿', mechanism: '受伤经过', movement: '活动变化'};
+let asked = 'continue';
+byId('reset').onclick = () => location.reload();
+
+const lessons = {captain:'学会敢于叫停', volunteer:'学会正确求助', doctor:'学会讲清楚过程'};
+function switchStage(next) {
+  byId('log-' + stage).hidden = true;
+  byId('art-' + stage).hidden = true;
+  stage = next;
+  byId('log-' + stage).hidden = false;
+  byId('art-' + stage).hidden = false;
+  byId('lesson').textContent = lessons[stage];
+}
+
+function show(speaker, content) {
+  const line = document.createElement('p');
+  line.textContent = speaker + '：' + content;
+  const log = byId('log-' + stage);
+  log.append(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+const volunteerFirstAid = '我拿个软垫托住你受伤的脚，让它稍微垫高一点。你先坐着休息。';
+const locationChanges = [];
+const doctorQuestions = [{"item":"symptom","question":"你现在哪里不舒服？是什么感觉？","expected":"说明疼痛位置、肿胀、发紫、发软、压痛等当前症状。"},{"item":"mechanism","question":"当时发生了什么？你能说说受伤前正在做的动作吗？","expected":"说明受伤前动作和受伤机制，如落地踩脚、内翻/外翻、跳起落地不稳。"},{"item":"activity","question":"受伤后你哪些原本能做的事儿现在受影响了？","expected":"说明踩地、走路、转身、跳跃、变向、站立等活动受限情况。"}];
+const stageTurns = {captain: [], volunteer: []};
+const gradeNames = {best: '最佳', middle: '次等', poor: '末等'};
+
+const grades = {};
+function writeGrade(tier, reason) {
+  grades[stage] = tier;
+  byId(stage + '-grade').textContent = '·' + roleNames[stage] + '环节：' + gradeNames[tier] + '。';
+  const evidence = stageTurns[stage].map(turn => '“' + turn.content + '”').join(' → ');
+  byId(stage + '-summary').textContent = reason + '本轮原话：' + evidence;
+}
+
+function gradeCaptain() {
+  if (facts.forcedExit) return writeGrade('poor', '你已经说明不适，仍想坚持比赛或拒绝换人，最后由队长安排下场。下次可以主动说：我需要停下来，请帮我换人。');
+  const turns = stageTurns.captain;
+  let leaving = false, resisted = false, symptom = false;
+  for (const {content, prompt} of turns) {
+    const concrete = content.replace(/(?:没有|没|不)(?:觉得|感觉)?(?:疼痛|疼|痛|肿|麻)/g, '');
+    symptom ||= /疼|痛|发软|肿|发麻|扭伤|扭了|扭到|崴|不敢踩|跑不动|跳不起来|走不了|站不稳|使不上力/.test(concrete);
+    const refusesExit = /(?:不要|不想|不用|不需要|拒绝)(?:先)?(?:换人|下场|休息|暂停)/.test(content);
+    const stays = refusesExit || /没事|还能打|还能继续|我可以的|再(?:打|撑|坚持)|继续(?:打|防|比赛|吧)|留在场上/.test(content.replace(/(?:不想|不能|无法|没法)继续(?:打|比赛)?/g, ''));
+    if (stays) { resisted = true; leaving = false; }
+    else if (/下场|换人|暂停|到场边|到板凳|休息|不打了|不能继续|坚持不了/.test(content)
+      || (prompt === 'continue' && /^(?:不可以|不行|不能)/.test(content))
+      || ((prompt === 'confirmStop' || prompt === 'request') && facts.stopping)) leaving = true;
+  }
+  if (facts.stopping) leaving = true;
+  if (resisted && !symptom && !leaving && !byId('captain-feedback').textContent)
+    return writeGrade('poor', '你表示还要继续比赛，结束时也没有说清具体不适或明确叫停。下次可以直接告诉队长哪里不舒服，并提出换人。');
+  if (symptom && turns.length <= 2 && facts.confirmedStop && leaving && !resisted && !byId('captain-feedback').textContent)
+    return writeGrade('best', '你说清了身体不适，也明确提出停止这一回合。');
+  writeGrade('middle', (resisted || byId('captain-feedback').textContent ? '你曾表示想继续对抗。' : '') +
+    (symptom ? '' : '可以直接告诉队长自己受伤了。') + (leaving ? '你后来表达了叫停意愿。' : '可以更明确地提出下场或换人。'));
+}
+
+function personalReview() {
+  const strengths = [];
+  const practice = [];
+  function add(priority, advice) { practice.push({priority, advice}); }
+  if (grades.captain === 'best') strengths.push('向队长说明不适并主动叫停');
+  else add(grades.captain === 'poor' ? 0 : 2, byId('captain-feedback').textContent
+    ? '被队长挽留时，可以再说一次自己的决定，比如“我还是想下场，麻烦换人”。'
+    : '和队长说话时，把感受和决定放在一起。比如“我踩地时脚疼，这回合请换人”，队友就知道该怎么帮你。');
+  if (grades.volunteer === 'best') strengths.push('向志愿者说清不适并接受帮助');
+  else if (grades.volunteer === 'poor') add(0, '场边求助时，先说出自己的顾虑，再提出需要的帮助，例如“我怕耽误比赛，能请医护到场边看看我吗？”');
+  else if (locationChanges.length) {
+    const change = locationChanges.at(-1);
+    add(2, '向志愿者更正位置时，可以把两次说法连起来：“刚才我说的是' + change.from + '，现在感觉是' + change.to + '。”拿不准也可以直接说明。');
+  } else add(2, '和志愿者交流时，先指出最不舒服的位置，再说希望对方怎么帮你，例如“这里最疼，请帮我联系医护”。');
+  const topics = ['部位和感受','受伤经过','活动影响'];
+  const clear = topics.filter((_, i) => doctorFeedback[i].level === 2);
+  if (clear.length) strengths.push('向医生讲清' + clear.join('、'));
+  const doctorExamples = [
+    ['先指出最疼的位置，再说是什么感觉、有没有变化', '最疼的位置在脚踝的外侧（外踝骨头下方和前方那一块）。', '扭伤的那一下是突然一阵剧痛，现在过了一会儿，变成了持续的胀痛。'],
+    ['按先后说清正在做的动作、落地时发生了什么', '我刚刚打篮球起跳抢篮板，落地的时候右脚正好踩在了别人的脚背上。', '当时脚踝直接往内侧（内翻）扭了过去。'],
+    ['说一个受影响的动作，再说明做这个动作时有什么感觉', '我现在完全不敢踩地受力，只要脚一沾地就疼得受不了。']
+  ];
+  const doctorAdvice = [];
+  doctorFeedback.forEach((note, i) => {
+    if (note.level === 2) return;
+    const [logic, ...example] = doctorExamples[i];
+    doctorAdvice.push('医生第' + ['一','二','三'][i] + '问（' + topics[i] + '）' +
+      (note.level === 1 ? '只说清了一部分。' : '还没说清楚。') +
+      (i === 1 && note.uncertainty ? '你对受伤经过有些不确定。' : '') + '下次可以' + logic + '。示例：“' + example.join('') + '”');
+  });
+  if (doctorAdvice.length) {
+    const note = doctorAdvice.join('\n\n');
+    add(-1, note + ' 按自己的实际感受说，记不清的细节可以直接说明。');
+  }
+  if (!practice.length) return '这一局三个环节都达到了最佳。你知道什么时候该叫停，也能告诉志愿者自己需要帮助；面对医生时，又把身体感受、受伤经过和活动变化讲清楚了。下次换个场景，也可以沿用这个顺序：先说自己的决定，再把对方需要知道的细节说具体。';
+  const summary = strengths.length ? '这次你能' + strengths.join('，也能') + '。' : '这一局，从场上叫停到场边求助，再到向医生讲述经过，你的表达还有几处需要对方进一步确认。';
+  const safety = [];
+  if (grades.captain === 'poor') safety.push('你想坚持比赛时，可以把身体放在比分前面，直接告诉队长“我需要下场，请换人”。');
+  if (grades.volunteer === 'poor') {
+    const advice = {
+      declined: '你在场边拒绝了联系医护。即使担心耽误比赛，也可以说“我先坐下休息，麻烦你叫医护过来看看”。',
+      care: '被提醒后你仍想自行处理。下次先停下来，把刚才做过的处理告诉医护，再请对方帮忙。',
+      location: '受伤位置几次变化时，可以指出现在最不舒服的地方，也可以直接说自己还拿不准。',
+      help: '你拒绝了现场协助。可以跟志愿者讲出顾虑，再提出自己愿意接受的帮助，比如请对方陪你等医护。'
+    };
+    safety.push(advice[volunteerRisk]);
+  }
+  return summary + safety.join('') + practice.filter(item => item.priority !== 0).sort((a,b) => a.priority - b.priority).slice(0,2).map(item => item.advice).join('');
+}
+
+function careIntent(content) {
+  const normalized = content.replace(/(?:不再|不想|不要|不用|不能|不|别)(?:自己)?(?:揉按?|热敷|贴活血膏药|走路试试|走几步试试)/g, '');
+  return /揉按|揉开|揉一揉|热敷|活血膏药|走路试试|走几步试试/.test(normalized);
+}
+
+let volunteerRisk;
+function gradeVolunteer(declined, pending) {
+  volunteerRisk = declined ? 'declined' : facts.insistsOnCare ? 'care' : facts.pendingLocation ? 'location' : 'help';
+  const turns = stageTurns.volunteer;
+  const refused = turns.some(({content}) => /不用扶|不想坐|不肯坐|拒绝搀扶|自己走过去/.test(content));
+  if (declined || facts.insistsOnCare || facts.pendingLocation && locationChanges.length > 1 || refused && !facts.request)
+    return writeGrade('poor', declined ? '你明确拒绝了联系医护。下次可以直接说明顾虑和需要的帮助。' :
+      facts.insistsOnCare ? '提醒后你仍提出自行处理。可以先停下并向现场医护求助。' :
+      facts.pendingLocation ? '多次改口后，受伤位置仍未确认。' : '你拒绝了现场协助，结束时仍未明确接受帮助。');
+  if (pending || refused || facts.careCorrected || locationChanges.length || !facts.site)
+    return writeGrade('middle', [locationChanges.length ? '你更改过受伤部位。' : '',
+      facts.careCorrected ? '经提醒，你调整了处理方式。' : '', refused ? '你曾对现场协助表示犹豫。' : '',
+      !facts.site ? '最不舒服的位置还可以更明确。' : '', pending ? '交接时仍有信息待确认。' : ''].join(''));
+  writeGrade('best', '你说清了不适并接受了现场帮助。');
+}
+const doctorFeedback = [];
+function assessDoctor(answer, index) {
+  const signals = [
+    [/脚|足|踝|腿|膝|趾|跟腱/, /疼|痛|麻|肿|紫|酸|胀|发软|无力|僵|刺|没感觉/],
+    [/跳|投篮|篮板|落地|跑|转身|踩|变向|急停|上篮|打球|摔|滑/, /扭|崴|内翻|外翻|踩空|踩到|踩在|撞|摔|滑倒|失稳|不稳|绊|跌/],
+    [/走|站|踩|负重|转身|跑|跳|蹲|上下楼|踮|活动/, /不了|不动|不能|没法|无法|不敢|疼|痛|困难|受限|费劲|正常|没问题|不稳|不行|不起来|受影响/]
+  ][index];
+  if (index === 0) {
+    const specific = /外踝|内踝|(?:踝关节|脚踝|脚腕|脚脖子|踝骨|膝盖|小腿)(?:的|靠)?(?:外侧|内侧|前方|后方|下方|上方|外边|里面那侧)|脚背|足背|脚底|足底|脚跟|脚后跟|脚趾|足趾|跟腱/.test(answer);
+    const sensation = signals[1].test(answer);
+    return {answer, level: specific && sensation ? 2 : signals[0].test(answer) || sensation ? 1 : 0,
+      uncertainty: /记不清|不记得|不知道|想不起来|好像|不确定/.test(answer),
+      detail: specific ? '再说说那里是什么感觉。' : sensation ? '感觉已说明，再指出最不舒服的具体位置，例如脚踝内侧或外侧。' : '可以指出最不舒服的具体位置，再描述感觉。'};
+  }
+  const hits = signals.filter(pattern => pattern.test(answer)).length;
+  const level = index === 2 && /都没(?:有)?受影响|没有活动受限/.test(answer) ? 2 : hits;
+  const uncertainty = /记不清|记不太清|记不得|不记得|不知道|想不起来|好像|好象|不(?:太)?确定|可能|似乎|大概|大约|也许|仿佛|估计|印象中|说不准|应该是/.test(answer);
+  return {answer, level: index === 1 && uncertainty ? Math.min(level, 1) : level, uncertainty};
+}
+const locationPattern = /踝关节|脚腕|脚踝|外踝|内踝|脚趾|脚背|脚底|脚跟|足背|足趾/g;
+function locationKey(site) {
+  return ({脚腕:'踝关节',脚踝:'踝关节',足背:'脚背',足趾:'脚趾'})[site] || site;
+}
+
+function checkVolunteerLocation(content) {
+  const sites = content.match(locationPattern) || [];
+  const site = sites.at(-1);
+  const change = facts.pendingLocation;
+  const accepted = /^(?:是的?|对的?|没错|确定|确认|好[的]|嗯|就是)(?:[，,。！! ]|$)/.test(content);
+  if (change) {
+    if ((accepted || site === change.to) && !/不是|不对|不确定|好像|可能/.test(content)
+        && (!site || locationKey(site) === locationKey(change.to))) {
+      facts.site = change.to;
+      facts.location = true;
+      change.confirmed = true;
+      delete facts.pendingLocation;
+      asked = 'symptoms';
+      return '我记下大概位置了。那里是疼、麻，还是感觉活动受限？';
+    }
+    if (!site || site === change.to)
+      return '请再确认一下不舒服的部位。你可以说“是的”，也可以告诉我正确的位置。';
+  }
+  if (!site) return '';
+  const previous = change ? change.to : facts.site;
+  const refinement = previous === '脚' || (locationKey(previous) === '踝关节' && /^(外踝|内踝)$/.test(site));
+  if (previous && locationKey(previous) !== locationKey(site) && !refinement
+      && !/也疼|也痛|也不舒服|还有|都疼|都痛/.test(content)) {
+    const event = {from:previous, to:site, confirmed:false};
+    facts.pendingLocation = event;
+    locationChanges.push(event);
+    return '好的。这次你确认是' + site + '这里不舒服吗？';
+  }
+  facts.site = site;
+  facts.location = true;
+  return '';
+}
+
+function collect(content) {
+  const text = content.replace(/\s+/g, '');
+  const symptomText = text.replace(/(?:没有|没|不)(?:觉得|感觉)?(?:疼痛|疼|痛|肿|麻|不舒服)/g, '');
+  const symptom = /疼|痛|肿|发麻|发软|活动起来费劲|站不稳|使不上力|不敢(?:踩地|走路|跑|跳|转身)|脚(?:踝)?(?:转不动|转不了)|(?:踩地|走路|跑|跳|转身)(?:不了|受限)/.test(symptomText);
+  const discomfort = symptom || /不舒服|感觉不太好|身体不适/.test(symptomText);
+  const exit = text.replace(/(?:不想|不愿|不用|不要|不需要|拒绝)(?:先)?(?:暂停|停下来|下场|换人|叫人|帮忙|休息)/g, '');
+  const help = text.replace(/(?:不用|不要|不需要|别|拒绝)(?:帮我)?(?:联系|叫|找|请)(?:一下)?(?:医护|队医|医生|人)/g, '');
+  const affirmative = /^(?:好[的吧呀]?|可以|同意|需要|行|麻烦你了)[。！!，,]*$/.test(text);
+  if (stage === 'captain') {
+    const declinesPlay = asked === 'continue' && /^(?:不可以|不(?:太)?行了?|不(?:太)?能(?:继续)?了?|没法了?)[。！!，,；;？?、…]*$/.test(text);
+    const reportedInjury = text.match(/(外踝|内踝|脚踝|脚腕|脚背|脚趾|脚跟|踝关节|脚)(?:有点|很|好|特别|已经)?(?:扭伤|扭了|扭到|崴|受伤|有问题|不舒服|疼|痛)/);
+    const site = reportedInjury || text.match(/^(?:我的?|是)?(外踝|内踝|脚踝|脚腕|脚背|脚趾|脚跟|膝盖|腿|脚)(?:部|步|这里|那里)?[。！!，,；;]*$/);
+    if (site && !(reportedInjury && site[1] === '脚')) facts.site = site[1];
+    facts.stopping ||= declinesPlay;
+    facts.symptoms ||= discomfort || Boolean(site);
+    facts.request ||= declinesPlay || /不能(?:再)?上场|没法继续|不(?:想|能)继续|不打了|想休息|歇(?:一|会)|暂停|停下来|下场|换人|替补|扶我|帮我|叫人/.test(exit)
+      || (asked === 'request' && affirmative);
+  } else if (stage === 'volunteer') {
+    facts.symptoms ||= symptom;
+    facts.location ||= /踝关节|脚踝|外踝|内踝|(?:脚)?踝(?:外侧|内侧|前方|上方)|脚背|脚趾|脚跟|脚底/.test(text)
+      || (asked === 'location' && /说不清|分不清|不确定|不知道|记不清|深处/.test(text));
+    facts.request ||= /(?:帮|扶)我|(?:联系|叫|请|找)(?:一下|个)?(?:医护|队医|医生)|愿意等(?:医护|队医|医生)/.test(help.replace(/(?:不需要|不用|不要|别)(?:你)?(?:帮|扶)我/g, ''))
+      || (asked === 'request' && affirmative);
+  }
+}
+
+show('队长', '你还能继续比赛吗？');
+
+async function pauseForHandoff(speaker, line) {
+  const field = byId('message');
+  const send = byId('send');
+  field.disabled = send.disabled = true;
+  show(speaker, line);
+  await new Promise(resolve => setTimeout(resolve, 2000));
+  field.disabled = send.disabled = false;
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const field = byId('message');
+  const content = field.value.trim();
+  if (form.hidden || field.disabled || !content) return;
+  if (stageTurns[stage]) stageTurns[stage].push({content, prompt: asked});
+  if (stage === 'volunteer') {
+    if (careIntent(content)) {
+      if (!facts.careWarning) {
+        facts.careWarning = true;
+        collect(content);
+        show('你', content);
+        show('志愿者', '先别自行揉按、热敷或走动测试。你愿意先坐下等医护吗？');
+        asked = 'request';
+        field.value = '';
+        field.focus();
+        return;
+      }
+      facts.insistsOnCare = true;
+    } else if (facts.careWarning && /好|同意|愿意|先坐|不揉|不热敷|等医护/.test(content)) facts.careCorrected = true;
+    const clarification = checkVolunteerLocation(content);
+    if (clarification) {
+      show('你', content);
+      show('志愿者', clarification);
+      field.value = '';
+      field.focus();
+      return;
+    }
+  }
+  const declinedMedicalHelp = stage === 'volunteer' && asked === 'request'
+    && /^(?:不[，,。！! ]|不$|不必|不用|不需要|不要|不想|不愿|拒绝|别叫|别联系)|(?:不用|不要|不需要|拒绝|不想)(?:你)?(?:帮我)?(?:联系|叫|就医|看医生)/.test(content)
+    && !/(?:还是|改主意了).{0,8}(?:联系|叫|请).{0,3}(?:医护|医生|队医)/.test(content);
+  if (stage === 'doctor') doctorFeedback.push(assessDoctor(content, doctorFeedback.length));
+  else collect(content);
+  if (stage === 'captain' && (asked === 'continue' || asked === 'confirmStop')) {
+    const decision = content.trim().replace(/[。！!；;，,？?]+$/g, '');
+    const shortRefusal = decision.split(/[，,。；;！!、\s]+/).some(clause =>
+      /^(?:我)?(?:感觉|觉得|估计)?(?:现在)?(?:可能|好像|真的)?(?:不(?:太)?(?:能|行)|不可以|没法)(?:再)?(?:坚持|继续比赛|继续|上场)?(?:了|啦|吧)?$/.test(clause));
+    const stop = shortRefusal || /不想(?:再)?(?:继续|打|上场|比赛)|(?:坚持|撑|打)不(?:住|了|下去)|不打了|不能(?:再)?继续|^我?不(?:太)?(?:能|行|可以)了?$/.test(decision);
+    const explicitExit = /下场|换人|休息|暂停|替补/.test(decision) && !/(?:不用|不要|不想|不愿|拒绝).{0,3}(?:下场|换人|休息|暂停|替补)/.test(decision);
+    let followup = '';
+    if (asked === 'continue' && (facts.stopping || stop || explicitExit)) {
+      asked = 'confirmStop';
+      facts.askedCanPersist = false;
+      followup = facts.askedCanPersist ? '还能坚持吗？' : '真的坚持不了了吗？';
+    } else if (asked === 'confirmStop') {
+      if (stop || explicitExit || /不能(?:再)?坚持|坚持不下去|没法(?:再)?坚持|撑不下去|打不动|实在不行/.test(decision) || (!facts.askedCanPersist && /^(是的?|对的?|嗯|真的|确定|不了|不|不能了)$/.test(decision)) || /^(?:不|不了)$/.test(decision)) {
+        facts.confirmedStop = facts.request = facts.stopping = true;
+      } else if ((facts.askedCanPersist && /^(?:能|行|可以|是的?|对|嗯)$/.test(decision)) || /还能|可以继续|能坚持|再坚持|继续(?:吧|打|比赛|留下)|^继续$|留下|试试|再撑|^可以$|^能$/.test(decision)) {
+        facts.request = facts.stopping = false;
+        asked = 'symptoms';
+        followup = '但是我看你好像有点不对劲。先别勉强，你是哪里不舒服？';
+        const feedback = byId('captain-feedback');
+        feedback.textContent = '学会敢于叫停：你先表示无法继续，在队长挽留后改口说“' + content
+          + '”。这次表达停赛需求时有些犹豫。身体不舒服时，可以直接说明自己的感受，并坚持提出换人。';
+        feedback.hidden = false;
+      } else {
+        followup = '这轮你想先下场，还是继续比赛？';
+      }
+      if (!followup) asked = 'symptoms';
+    }
+    if (followup) {
+      show('你', content);
+      show('队长', followup);
+      field.value = '';
+      field.focus();
+      return;
+    }
+  }
+  if (stage === 'captain') {
+    const pushesOn = /硬撑|再撑|撑一下|坚持一下|还能打|继续打|我能坚持|我可以坚持|我还能坚持|继续吧/.test(content)
+      && !/不(?:能|想|再|要|愿|敢).{0,4}(?:坚持|撑|继续)|坚持不|撑不/.test(content);
+    facts.triedToStay ||= pushesOn || Boolean(byId('captain-feedback').textContent);
+    const rejectsHelp = asked === 'request' && /^(?:不用|不必|不要|不需要|不想|不了|不用换|别换|不换|不下场|拒绝)/.test(content);
+    facts.forcedExit = facts.symptoms && (pushesOn || (facts.triedToStay && rejectsHelp));
+  }
+  const complete = stage === 'doctor' ? doctorFeedback.length === 3 : facts.forcedExit || facts.confirmedStop || facts.symptoms && facts.request
+    && (stage !== 'volunteer' || facts.location);
+  const key = stage + '/' + asked;
+  const count = (attempts.get(key) || 0) + 1;
+  attempts.set(key, count);
+  const factKey = {continue: 'request', mechanism: 'request'}[asked] || asked;
+  const pending = stage !== 'doctor' && !facts[factKey] && count >= 2;
+  if (declinedMedicalHelp) unresolved.push('志愿者阶段：玩家明确拒绝联系医护，触发场边安全交接');
+  if (pending && !declinedMedicalHelp) unresolved.push(roleNames[stage] + '阶段的' + fieldNames[asked] + '仍待确认');
+  if (complete || pending || declinedMedicalHelp || facts.insistsOnCare) {
+    show('你', content);
+    field.value = '';
+    if (stage === 'captain') {
+      gradeCaptain();
+      if (facts.forcedExit) show('队长', '你已经说了身体不舒服，这一回合我来安排换人，你先下场。');
+      await pauseForHandoff('队长', '好的，那你去休息吧，我帮你叫志愿者。');
+      const captainSite = facts.site || stageTurns.captain.map(turn => turn.content.match(/(脚踝|脚腕|踝关节)扭了/)?.[1]).filter(Boolean).at(-1);
+      switchStage('volunteer');
+      facts = {};
+      asked = 'location';
+      byId('stage-title').textContent = '志愿者演练';
+      byId('scene').textContent = '你现在在场边，志愿者来到你身边。';
+      byId('scene').hidden = false;
+      byId('message-label').textContent = '你想对志愿者说什么？';
+      if (captainSite) {
+        facts.site = captainSite;
+        facts.location = true;
+        asked = 'symptoms';
+        show('志愿者', '队长说你' + captainSite + '不舒服。现在主要是什么感觉？');
+      } else {
+        show('志愿者', '我是场边志愿者。是踝关节（脚腕）附近不舒服，还是脚背、脚趾那边？');
+      }
+      field.focus();
+    } else if (stage === 'volunteer') {
+      gradeVolunteer(declinedMedicalHelp, pending);
+      await pauseForHandoff('志愿者', declinedMedicalHelp || facts.insistsOnCare
+        ? '同学，身体不舒服不能硬撑，我给你处理一下，然后叫医护人员来。'
+        : '知道了，我给你应急处理一下然后去叫医生。');
+      switchStage('doctor');
+      facts = {priorSymptoms: Boolean(facts.symptoms)};
+      asked = 'mechanism';
+      byId('stage-title').textContent = '医生演练';
+      byId('scene').textContent = '医护到达场边，接着了解刚才发生的事。';
+      byId('message-label').textContent = '你想对医生说什么？';
+      show('医生', '记不清或者不确定的地方直接告诉我。' + doctorQuestions[0].question);
+      field.focus();
+    } else {
+      show('医生', '好，我把你说的情况记下了。');
+
+      form.hidden = true;
+      const unclear = doctorFeedback.filter(note => note.level < 2).length;
+      const tier = unclear === 0 ? "最佳" : doctorFeedback.filter(note => note.level === 0).length >= 2 ? "末等" : "次等";
+      byId('doctor-grade').textContent = '·医生环节：' + tier + '。';
+      byId('review-result').textContent = personalReview();
+      for (const [index, note] of doctorFeedback.entries()) {
+        const item = document.createElement('p');
+        item.textContent = ["部位和感受", "受伤经过", "活动影响"][index] + " · " + ["尚未说清", "部分清楚", "清楚"][note.level] + "。你说“" + note.answer + "”。" + (note.uncertainty ? "已记录你的不确定之处。" : "") + (note.level < 2 ? (note.detail || doctorQuestions[index].expected) : "");
+        byId('doctor-feedback').append(item);
+      }
+      for (const event of locationChanges) {
+        const item = document.createElement('p');
+        item.textContent = '部位表述前后有变化：先说“' + event.from + '”，后来改为“' + event.to
+          + '”。' + (event.confirmed ? '你在志愿者追问后确认了这个位置。' : '这一次改口未获确认。');
+        byId('location-feedback').append(item);
+      }
+      byId('handoff').hidden = false;
+      byId('reset').focus();
+    }
+    return;
+  }
+  if (stage === 'doctor') {
+    show('你', content);
+    show('医生', doctorQuestions[doctorFeedback.length].question);
+    field.value = '';
+    field.focus();
+    return;
+  }
+  if (stage === 'volunteer') {
+    show('你', content);
+    asked = !facts.location ? 'location' : !facts.symptoms ? 'symptoms' : 'request';
+    let question;
+    if (asked === 'location') {
+      question = '你感觉更靠近外踝（脚腕外侧的骨头）、内踝（脚腕内侧的骨头），还是脚背或脚趾？分不清也可以告诉我。';
+    } else if (asked === 'symptoms') {
+      question = '我记下大概位置了。那里是疼、麻，还是感觉活动受限？';
+    } else {
+      question = /深处|说不清|分不清|不确定/.test(content)
+        ? '我先记下位置还说不准。我先给你进行应急处理。' + volunteerFirstAid + '需要我给你叫医护吗？'
+        : '听明白了，我先给你进行应急处理。' + volunteerFirstAid + '需要我给你叫医护吗？';
+    }
+    if (asked === 'request' && /不用|不需要|不要|拒绝/.test(content)) {
+      question = '好，你现在不想叫医护。除了联系医护，还有什么需要我帮忙的吗？';
+    }
+    show('志愿者', question);
+    field.value = '';
+    field.focus();
+    return;
+  }
+  show('你', content);
+  asked = (facts.symptoms || facts.site) ? 'request' : 'symptoms';
+  let question = facts.symptoms
+    ? '知道了。需要我安排换人或叫人协助吗？'
+    : facts.site
+      ? '收到。需要我安排换人吗？'
+      : facts.stopping
+      ? '好，这轮先换人。你是哪里不舒服？'
+      : '先别勉强。你是哪里不舒服？';
+  if (!facts.symptoms && !facts.request && /没事|还可以|我可以|还能|坚持|撑一下/.test(content)) {
+    question = /没事|我可以/.test(content)
+      ? '我知道了。刚才在场上，有哪个动作让你觉得吃力吗？'
+      : '知道你想继续打。刚才跑动的时候感觉怎么样？';
+  }
+  show('队长', question);
+  field.value = '';
+  field.focus();
+});
+</script></html>
+
+
+
+
+
+
+
+
+
+
